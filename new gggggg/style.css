@@ -1,0 +1,107 @@
+:root {
+    --primary: #c2185b;
+    --dark: #0a0a0c;
+}
+
+body {
+    margin: 0;
+    background-color: var(--dark);
+    color: white;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+/* Glassmorphism Navigation */
+.glass-nav {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 10px 20px;
+    border-radius: 50px;
+    display: flex;
+    gap: 20px;
+}
+
+.glass-nav button {
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    transition: 0.3s;
+}
+
+.glass-nav button:hover {
+    opacity: 1;
+    text-shadow: 0 0 10px white;
+}
+
+.scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* High Graphic Parallax */
+.parallax-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Spider Scene */
+.vline {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 50vh;
+    background: linear-gradient(to bottom, transparent, white);
+    opacity: 0.4;
+}
+
+#watch-container {
+    width: 60vmin;
+    filter: drop-shadow(0 0 20px rgba(255,255,255,0.1));
+}
+
+.scene-title {
+    position: absolute;
+    bottom: 10%;
+    letter-spacing: 5px;
+    opacity: 0.5;
+    font-size: 0.8rem;
+}
+
+/* Birthday Styles */
+.Happy__Birthday {
+    color: var(--primary);
+    font-size: clamp(2rem, 8vw, 5rem);
+    font-weight: 800;
+    text-shadow: 0 10px 30px rgba(194, 24, 91, 0.5);
+    text-align: center;
+}
+
+.cake-main {
+    font-size: 6rem;
+    text-align: center;
+    filter: drop-shadow(0 0 20px gold);
+}
+
+.scroll-container {
+    height: 9000px; /* Endless scroll */
+}

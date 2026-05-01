@@ -1,0 +1,67 @@
+📋 AURA_OS PRO | Smart Attendance System
+A high-performance, dual-server QR attendance solution.
+
+🛠️ System Architecture
+This system runs on a split-server model to ensure data integrity and smooth camera performance:
+
+Backend (FastAPI): Manages the logic, student registration memory, and CSV database.
+
+Frontend (Python HTTP): Serves the User Interface and handles the camera hardware.
+
+🚀 Setup & Installation
+1. Prerequisites
+Ensure Python 3.10+ is installed on your Windows machine.
+
+2. Install Logic Core
+Open a terminal and install the required web-framework:
+
+DOS
+pip install fastapi uvicorn
+3. Clean Start (Recommended)
+Before your first run, ensure your project folder is clean. If you have an old school_attendance.csv, delete it to allow the system to create fresh, aligned data columns.
+
+🚦 How to Launch (Two-Terminal Method)
+Step 1: Start the Backend (The Brain)
+Open your first terminal window:
+
+cd path/to/your/bakend
+
+Run the logic server:
+
+DOS
+uvicorn main:app --reload
+Keep this terminal open to monitor live scan logs.
+
+Step 2: Start the Frontend (The Interface)
+Open a second terminal window:
+
+cd path/to/your/project_folder
+
+Run the host server:
+
+DOS
+python -m http.server 3000
+This hosts the interface at port 3000.
+
+Step 3: Access the System
+Open your browser (Chrome or Edge).
+
+Go to: http://localhost:3000
+
+Click "Allow" for camera access.
+
+📖 Operational Guide
+Register: Enter Student Name, Class, and Section. Click Create QR ID.
+
+Scan: Show the generated QR code to the laptop camera.
+
+Monitor: Watch the Live Attendance Feed. Every scan will appear instantly with a green "● PRESENT" badge.
+
+Manage: Use the Delete button in the feed to remove accidental scans or test data.
+
+⚠️ Troubleshooting
+Feed stays empty? Ensure Terminal 1 is running and you have deleted any old school_attendance.csv files.
+
+Camera not starting? Make sure you are accessing the site via http://localhost:3000 and not just double-clicking the file.
+
+Data shifted? Always use the "Register" button before scanning a new ID so the system knows who the ID belongs to.

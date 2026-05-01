@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Checkout | ProStore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 flex items-center justify-center min-h-screen p-6 font-sans">
+    <div class="max-w-xl w-full bg-white dark:bg-slate-900 p-10 rounded-[3rem] shadow-2xl border border-gray-100 dark:border-slate-800">
+        <h2 class="text-3xl font-black dark:text-white mb-8 text-center tracking-tighter">Shipping Details</h2>
+        
+        <div class="flex items-center gap-4 mb-8 p-6 bg-gray-50 dark:bg-slate-800 rounded-3xl border border-dashed border-gray-200 dark:border-slate-700">
+            <img src="{{ product.image }}" class="w-20 h-20 rounded-2xl object-cover shadow-md">
+            <div>
+                <p class="font-bold text-lg dark:text-white leading-tight">{{ product.name }}</p>
+                <p class="text-orange-600 font-black text-2xl">${{ product.price }}</p>
+            </div>
+        </div>
+
+        <form action="/place_order/{{ product.id }}" method="post" id="checkout-form" class="space-y-4">
+            <input name="full_name" placeholder="Full Name" class="w-full p-4 rounded-2xl border-2 dark:bg-slate-800 dark:text-white outline-orange-500 dark:border-slate-700 focus:border-orange-500 transition" required>
+            <input type="email" name="email" placeholder="Email Address (for simulated confirmation)" class="w-full p-4 rounded-2xl border-2 dark:bg-slate-800 dark:text-white outline-orange-500 dark:border-slate-700 focus:border-orange-500 transition" required>
+            <textarea name="address" placeholder="Shipping Address" class="w-full p-4 rounded-2xl border-2 dark:bg-slate-800 dark:text-white outline-orange-500 dark:border-slate-700 focus:border-orange-500 transition h-24" required></textarea>
+            <input name="phone" placeholder="Phone Number" class="w-full p-4 rounded-2xl border-2 dark:bg-slate-800 dark:text-white outline-orange-500 dark:border-slate-700 focus:border-orange-500 transition" required>
+            
+            <button type="submit" class="w-full bg-orange-600 text-white font-black py-5 rounded-2xl shadow-xl shadow-orange-900/20 hover:bg-orange-700 transition transform hover:scale-[1.02]">
+                CONFIRM ORDER
+            </button>
+            <a href="/" class="block text-center text-sm text-gray-400 font-bold hover:underline mt-4 uppercase tracking-widest">Cancel Order</a>
+        </form>
+
+        <div id="loading-overlay" class="hidden fixed inset-0 bg-slate-900/95 backdrop-blur-md flex flex-col items-center justify-center z-[100] text-white">
+            <div class="animate-spin rounded-full h-20 w-20 border-t-4 border-orange-500 border-r-4 border-r-transparent mb-6"></div>
+            <p class="text-2xl font-black tracking-tight">Processing Secure Payment...</p>
+            <p class="text-orange-500 font-bold animate-pulse mt-2">Simulating Email Dispatch to your Inbox...</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('checkout-form');
+        const loader = document.getElementById('loading-overlay');
+        form.onsubmit = function() {
+            loader.classList.remove('hidden');
+        };
+    </script>
+</body>
+</html>

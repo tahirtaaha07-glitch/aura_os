@@ -1,0 +1,86 @@
+:root {
+    --bg-color: #050510;
+    --text-color: #ffffff;
+    --glass-bg: rgba(20, 25, 40, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --glass-blur: blur(12px);
+    --accent: #00ffcc;
+}
+
+body, html {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+}
+
+/* Video & Canvas Layers */
+.video-container { position: relative; width: 100vw; height: 100vh; }
+
+.input_video {
+    position: absolute; width: 100%; height: 100%;
+    object-fit: cover; transform: scaleX(-1);
+    filter: brightness(0.5) contrast(1.2);
+}
+
+#bgCanvas, #mainCanvas {
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+    transform: scaleX(-1);
+    pointer-events: none;
+}
+
+#bgCanvas { z-index: 1; }
+#mainCanvas { z-index: 2; }
+
+/* UI Overlays */
+#hud {
+    position: absolute; top: 20px; left: 20px;
+    z-index: 10; display: flex; flex-direction: column; gap: 10px;
+}
+
+.panel {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 12px 20px;
+    min-width: 200px;
+}
+
+.stat { display: flex; justify-content: space-between; font-size: 0.9rem; margin: 4px 0; }
+.val { color: var(--accent); font-weight: bold; }
+
+#themes {
+    position: absolute; bottom: 30px; left: 50%;
+    transform: translateX(-50%); z-index: 10;
+    display: flex; gap: 10px; padding: 10px;
+    background: var(--glass-bg); backdrop-filter: var(--glass-blur);
+    border-radius: 50px; border: 1px solid var(--glass-border);
+}
+
+.theme-btn {
+    background: transparent; border: none; color: white;
+    padding: 8px 16px; cursor: pointer; border-radius: 20px;
+    transition: 0.3s;
+}
+
+.theme-btn.active { background: var(--accent); color: #000; font-weight: bold; }
+
+/* Initialization Screen */
+#startOverlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.9);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+
+.btn-primary {
+    padding: 15px 40px; font-size: 1.2rem;
+    background: linear-gradient(45deg, #00ffcc, #0099ff);
+    border: none; border-radius: 30px; color: white;
+    cursor: pointer; font-weight: bold; transition: 0.3s;
+}
+
+.hidden { display: none !important; }

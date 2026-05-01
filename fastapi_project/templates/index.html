@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>boss | Stealth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-white p-10 font-sans">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex justify-between items-center mb-12 border-b border-white/5 pb-8">
+            <h1 class="text-4xl font-black tracking-tighter uppercase italic text-orange-500">CONTROL</h1>
+            <div class="flex gap-4">
+                <a href="/" class="bg-white/5 border border-white/10 px-6 py-3 rounded-xl font-bold hover:bg-white/10 transition">Storefront</a>
+                <a href="/logout" class="bg-red-500/10 text-red-500 px-6 py-3 rounded-xl font-bold border border-red-500/20">Logout</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+            <div class="bg-white/5 p-6 rounded-3xl border border-white/5 text-center">
+                <p class="text-gray-500 text-[10px] font-black uppercase">Inventory</p>
+                <h2 class="text-4xl font-black mt-1">{{ stats.count }}</h2>
+            </div>
+            <div class="bg-orange-600 p-6 rounded-3xl shadow-xl shadow-orange-900/20 text-center">
+                <p class="text-white/70 text-[10px] font-black uppercase">Revenue</p>
+                <h2 class="text-4xl font-black mt-1">${{ stats.revenue }}</h2>
+            </div>
+            <div class="bg-white/5 p-6 rounded-3xl border border-white/5 text-center">
+                <p class="text-gray-500 text-[10px] font-black uppercase">Avg Sale</p>
+                <h2 class="text-4xl font-black text-orange-500 mt-1">${{ stats.avg }}</h2>
+            </div>
+            <div class="bg-white/5 p-6 rounded-3xl border border-white/5 text-center">
+                <p class="text-gray-500 text-[10px] font-black uppercase">Assets</p>
+                <h2 class="text-4xl font-black mt-1">${{ stats.value }}</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            <div class="lg:col-span-2 bg-white/5 p-10 rounded-[3rem] border border-white/5">
+                <h3 class="text-xl font-black mb-8 border-l-4 border-orange-500 pl-4 uppercase">Product Control</h3>
+                <form action="/add" method="post" class="grid grid-cols-2 gap-4 mb-10 bg-black p-6 rounded-3xl border border-white/5">
+                    <input name="name" placeholder="Name" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-orange-500" required>
+                    <input name="price" type="number" placeholder="Price" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-orange-500" required>
+                    <input name="stock" type="number" placeholder="Stock" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-orange-500" required>
+                    <input name="image" placeholder="Image URL" class="bg-white/5 border border-white/10 p-4 rounded-xl outline-none focus:border-orange-500" required>
+                    <button class="col-span-2 bg-orange-600 py-4 rounded-xl font-black hover:bg-orange-500 transition">ADD ITEM</button>
+                    <input type="hidden" name="category" value="Premium Tech">
+                </form>
+                <table class="w-full text-left">
+                    <tr class="text-gray-500 text-[10px] font-black uppercase border-b border-white/5"><th class="pb-4">Item</th><th>Stock</th><th>Price</th><th>Action</th></tr>
+                    {% for item in items %}
+                    <tr class="border-b border-white/5">
+                        <td class="py-6 font-bold">{{ item.name }}</td>
+                        <td><span class="px-3 py-1 rounded-full text-xs font-black {% if item.stock <= 3 %}bg-red-500/10 text-red-500{% else %}bg-green-500/10 text-green-500{% endif %}">{{ item.stock }}</span></td>
+                        <td class="text-orange-500 font-bold">${{ item.price }}</td>
+                        <td><a href="/delete/{{ item.id }}" class="text-red-500 text-[10px] font-black uppercase hover:underline">Delete</a></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="bg-white/5 p-10 rounded-[3rem] border border-white/5">
+                <h3 class="text-xl font-black mb-8 text-orange-500 uppercase italic">Recent Activity</h3>
+                <div class="space-y-6">
+                    {% for sale in history %}
+                    <div class="border-l-2 border-orange-500 pl-4 py-1">
+                        <p class="font-black text-sm">{{ sale.item }}</p>
+                        <p class="text-[10px] text-gray-500">{{ sale.customer }} • {{ sale.time }}</p>
+                        <p class="text-lg font-black mt-1 text-white">${{ sale.price }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

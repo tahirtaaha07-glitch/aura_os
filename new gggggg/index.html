@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Multiverse Scroll Experience</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=My+love&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #c2185b; /* Sexy Pink from your picked images */
+            --bg: #0a0a0c;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- HIGH TEXTURE GRAIN FILTER --- */
+        #grain-filter {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 10000;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Ffilter id='n'%3E%3FfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3F/filter%3E%3Frect width='100%25' height='100%25' filter='url(%23n)'/%3E%3F/svg%3E");
+        }
+
+        /* --- PORTAL / MAIN VIEWPORT (Glassmorphism) --- */
+        .portal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1500px;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .portal-bg {
+            position: absolute;
+            width: 120%; height: 120%;
+            background: radial-gradient(circle at center, #1a0f24 0%, var(--bg) 70%);
+            opacity: 0.3;
+            filter: blur(50px);
+        }
+
+        /* The Isolated Core (where the scenes live) */
+        .core {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Scene Base Class */
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- SCENE 1: PARALLAX MOUNTAINS (High Texture) --- */
+        #mountain-scene .mtn-svg {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        #mtn-sky { fill: linear-gradient(#ff9d6c, #bb4444); }
+        #mtn-sun { fill: #ffcc33; filter: blur(3px); }
+        .mtn-layer { filter: drop-shadow(0 0 20px rgba(0,0,0,0.5)); }
+
+        /* --- SCENE 2: INTERACTIVE SPIDER CLOCK (WORKING) --- */
+        #spider-scene .vline {
+            position: absolute;
+            top: 0; left: 50%;
+            width: 1px;
+            height: 50vh;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.8));
+            opacity: 0.4;
+        }
+
+        #watch-container {
+            width: 65vmin;
+            height: 65vmin;
+            filter: drop-shadow(0 0 30px rgba(255,255,255,0.1));
+        }
+
+        .clock-svg { width: 100%; height: 100%; overflow: visible; }
+        .clock-markers circle { opacity: 0.3; stroke-dasharray: 0.5 2; }
+        .gears-bg { opacity: 0.1; filter: blur(1px); stroke-width: 0.1; stroke: white; fill: none; }
+        .clock-numbers { fill: white; font-size: 4px; font-weight: 300; opacity: 0.7; }
+        #spider-modal { filter: drop-shadow(0 0 10px white); }
+
+        /* --- SCENE 3: BIRTHDAY CARD (Customizable Name) --- */
+        #birthday-scene .card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(15px);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .cake-icon {
+            font-size: 6rem;
+            filter: drop-shadow(0 0 20px gold);
+        }
+
+        .Happy__Birthday {
+            font-family: 'My love', cursive, sans-serif;
+            color: var(--primary);
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 800;
+            text-shadow: 0 10px 30px rgba(194, 24, 91, 0.4);
+            margin: 20px 0;
+        }
+
+        .recipient-name {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+        }
+
+        /* High-End Button for Setting Name */
+        .btn-set-name {
+            background: var(--glass);
+            border: 1px solid var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 10px;
+            transition: 0.3s ease;
+        }
+
+        .btn-set-name:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px rgba(194, 24, 91, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* This creates the infinite scroll height */
+        .scroll-trigger-filler {
+            height: 9000px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="grain-filter"></div>
+
+    <div class="portal">
+        <div class="portal-bg"></div>
+        <div class="core">
+            
+            <section id="mountain-scene" class="scene active">
+                <svg class="mtn-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice">
+                    <defs>
+                        <linearGradient id="mtn-sky-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ff9d6c" />
+                            <stop offset="100%" stop-color="#bb4444" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="100%" height="100%" id="mtn-sky" fill="url(#mtn-sky-grad)"/>
+                    <circle id="mtn-sun" cx="400" cy="200" r="100" />
+                    <g id="mtn-back" class="mtn-layer"><path d="M-100 600 L200 200 L500 600 Z" fill="#4a2a5a" /></g>
+                    <g id="mtn-mid" class="mtn-layer"><path d="M100 600 L400 300 L700 600 Z" fill="#2d1b36" /></g>
+                    <g id="mtn-front" class="mtn-layer"><path d="M300 600 L600 250 L900 600 Z" fill="#1a0f24" /></g>
+                </svg>
+            </section>
+
+            <section id="spider-scene" class="scene">
+                <div class="vline"></div>
+                <div id="watch-container">
+                    <svg viewBox="0 0 100 100" class="clock-svg">
+                        <defs>
+                            <linearGradient id="silk-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+                                <stop offset="100%" stop-color="rgba(255,255,255,0.8)"/>
+                            </linearGradient>
+                        </defs>
+                        <g class="clock-markers"><circle cx="50" cy="50" r="48" fill="none" stroke="white" stroke-width="0.1"/></g>
+                        <g class="gears-bg"><circle cx="50" cy="50" r="15" /><circle cx="35" cy="40" r="10" /><circle cx="65" cy="40" r="12" /></g>
+                        <g class="clock-numbers"><text x="48" y="10">12</text><text x="90" y="52">3</text><text x="49" y="94">6</text><text x="6" y="52">9</text></g>
+                        <g id="spider-modal">
+                            <line x1="50" y1="50" x2="50" y2="10" stroke="url(#silk-grad)" stroke-width="0.1"/>
+                            <g transform="translate(46, 6)">
+                                <path d="M4,4 C2,2 0,4 0,6 C0,8 2,10 4,10 C6,10 8,8 8,6 C8,4 6,2 4,4" fill="white"/>
+                                <path d="M0,6 L-3,2 M0,6 L-4,6 M0,6 L-3,10" stroke="white" stroke-width="0.2"/>
+                                <path d="M8,6 L11,2 M8,6 L12,6 M8,6 L11,10" stroke="white" stroke-width="0.2"/>
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </section>
+
+            <section id="birthday-scene" class="scene">
+                <div class="card">
+                    <div class="cake-icon">🎂</div>
+                    <h1 class="Happy__Birthday">Happy Birthday,</h1>
+                    <div class="recipient-name" id="bday-name">Friend!</div>
+                    <button class="btn-set-name" onclick="setFriendName()">Set Friend Name</button>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="scroll-trigger-filler"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- CORE UI State Management ---
+        const portalCore = document.querySelector('.core');
+        const scenes = gsap.utils.toArray('.scene');
+
+        // Transition scenes as you scroll through the 9000px height
+        scenes.forEach((scene, i) => {
+            ScrollTrigger.create({
+                trigger: ".scroll-trigger-filler",
+                start: `${i * 33}% top`,
+                end: `${(i + 1) * 33}% top`,
+                scrub: true,
+                onEnter: () => activateScene(scene),
+                onEnterBack: () => activateScene(scene),
+            });
+        });
+
+        function activateScene(scene) {
+            scenes.forEach(s => s.classList.remove('active'));
+            scene.classList.add('active');
+            
+            // Activate scene-specific code loops (like the clock)
+            if (scene.id === 'spider-scene') {
+                requestAnimationFrame(runIsolatedClock);
+            } else if (scene.id === 'birthday-scene') {
+                gsap.from(".card", { scale: 0.5, opacity: 0, duration: 1, ease: "back.out" });
+            }
+        }
+
+        // --- 1. MOUNTAIN SCENE: Isolated Parallax (RESTORED) ---
+        gsap.to("#mtn-back", { x: -100, scrollTrigger: { scrub: 1 } });
+        gsap.to("#mtn-mid", { x: 50, scrollTrigger: { scrub: 1 } });
+        gsap.to("#mtn-front", { y: 50, scrollTrigger: { scrub: 1 } });
+        gsap.to("#mtn-sun", { y: 100, scale: 1.5, scrollTrigger: { scrub: 1 } });
+
+        // --- 2. SPIDER SCENE: WORKING Diagnostics Loop (RESTORED) ---
+        const spiderModal = document.getElementById('spider-modal');
+        function runIsolatedClock() {
+            if (document.getElementById('spider-scene').classList.contains('active')) {
+                const now = new Date();
+                const sec = now.getSeconds() + now.getMilliseconds() / 1000;
+                spiderModal.setAttribute('transform', `rotate(${sec * 6} 50 50)`);
+                requestAnimationFrame(runIsolatedClock);
+            }
+        }
+
+        // --- 3. BIRTHDAY SCENE: CUSTOMIZABLE NAME (NEW FUNCTIONALITY) ---
+        function setFriendName() {
+            const currentName = document.getElementById('bday-name').innerText.replace('!', '');
+            const newName = prompt("Who are you wishing for?", currentName);
+            
+            if (newName && newName.trim() !== "") {
+                const formattedName = newName.trim().charAt(0).toUpperCase() + newName.slice(1).trim();
+                document.getElementById('bday-name').innerHTML = formattedName + "!";
+                gsap.fromTo("#bday-name", { scale: 1.5, color: "var(--primary)" }, { scale: 1, color: "white", duration: 0.5 });
+            }
+        }
+
+        // --- ENDLESS SCROLL: Isolated Feel ---
+        gsap.to(".portal-bg", {
+            opacity: 0.8,
+            backgroundColor: "#2d1b36",
+            scrollTrigger: {
+                trigger: ".scroll-trigger-filler",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: true
+            }
+        });
+
+        // Sexy Parallax for Mouse Interaction
+        window.addEventListener("mousemove", (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 40;
+            const y = (e.clientY / window.innerHeight - 0.5) * 40;
+            gsap.to(".core", { rotateX: -y/5, rotateY: x/5, x: x/2, y: y/2, duration: 1 });
+        });
+
+        // Initialize view on load
+        window.scrollTo(0, 0);
+
+    </script>
+</body>
+</html>

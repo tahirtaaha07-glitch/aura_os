@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GULLYSTORE | Premium Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@300;400;900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background-color: #000; overflow-x: hidden; }
+        .font-sync { font-family: 'Syncopate', sans-serif; }
+        
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        
+        .checkout-panel { transform: translateX(100%); transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .checkout-active { transform: translateX(0); }
+        
+        .glass { 
+    background: rgba(255, 255, 255, 0.03); 
+    backdrop-filter: blur(12px); 
+    -webkit-backdrop-filter: blur(12px); /* Added for Safari support */
+    border: 1px solid rgba(255, 255, 255, 0.05); 
+}
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        .product-card { transition: all 0.4s ease; }
+        .product-card:hover { transform: translateY(-10px); border-color: rgba(234, 88, 12, 0.4); }
+    </style>
+</head>
+<body class="text-white">
+
+    <div id="canvas-container"></div>
+
+    <nav class="flex justify-between items-center px-6 md:px-12 py-6 sticky top-0 z-50 glass border-b border-white/5">
+        <div class="text-2xl font-black italic uppercase font-sync tracking-tighter">
+            <a href="/">GULLY<span class="text-orange-600">STORE</span></a>
+        </div>
+        
+        <form action="/" method="get" class="hidden md:flex flex-1 max-w-md mx-10">
+            <input type="text" name="q" placeholder="SEARCH CATALOG..." 
+                   class="w-full bg-white/5 border border-white/10 px-6 py-3 rounded-full text-[10px] outline-none focus:border-orange-600 transition-all font-bold tracking-widest">
+        </form>
+
+        <div class="flex items-center gap-6">
+            {% if user %}
+                <div class="flex items-center gap-4">
+                    <a href="/logout" class="text-[9px] font-black text-zinc-500 hover:text-red-500 uppercase transition">Logout</a>
+                    <img src="{{ user.pic }}" class="w-10 h-10 rounded-full border border-orange-600 p-0.5">
+                </div>
+            {% else %}
+                <a href="/login" class="bg-white text-black px-8 py-2.5 rounded-full font-black text-[10px] uppercase hover:bg-orange-600 hover:text-white transition-all">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="flex gap-3 px-12 py-5 overflow-x-auto no-scrollbar border-b border-white/5">
+        <a href="/" class="px-8 py-2.5 bg-orange-600 rounded-full text-white text-[9px] font-black uppercase tracking-widest">All Items</a>
+        {% for cat in categories %}
+        <a href="/?cat={{cat}}" class="px-8 py-2.5 bg-white/5 rounded-full text-zinc-400 text-[9px] font-black uppercase hover:bg-white/10 hover:text-white transition-all whitespace-nowrap">{{cat}}s</a>
+        {% endfor %}
+    </div>
+
+    <header class="max-w-7xl mx-auto px-6 md:px-12 py-10">
+        <div class="relative h-[350px] w-full bg-zinc-900 rounded-[3rem] overflow-hidden border border-white/10 flex items-center shadow-2xl">
+            <img src="{{ ad.image }}" class="absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-overlay">
+            <div class="relative z-10 px-12">
+                <span class="bg-orange-600 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-[0.2em]">Limited Release</span>
+                <h2 class="text-6xl font-black italic uppercase mt-6 leading-none font-sync">{{ ad.title }}</h2>
+                <p class="text-zinc-400 text-sm mt-4 max-w-md font-light">{{ ad.subtitle }}</p>
+                <button class="mt-8 px-10 py-4 bg-white text-black font-black uppercase text-[10px] rounded-xl hover:scale-105 transition-transform">Explore Drop</button>
+            </div>
+            <div class="absolute right-16 top-1/2 -translate-y-1/2 hidden lg:block">
+                <div class="glass p-12 rounded-[3rem] border border-white/10 text-center">
+                    <p class="text-[10px] font-bold text-orange-600 uppercase tracking-widest">MSRP</p>
+                    <p class="text-5xl font-black mt-2 font-sync">Rs. {{ ad.price }}</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 md:px-12 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for item in items %}
+        <div class="product-card glass rounded-[2.5rem] overflow-hidden border border-white/5">
+            <div class="h-72 relative overflow-hidden bg-zinc-800/20">
+                {% if item.is_flash_sale %}
+                    <div class="absolute top-6 left-6 bg-orange-600 text-[8px] font-black px-4 py-1.5 rounded-full uppercase z-10 animate-pulse">On Sale</div>
+                {% endif %}
+                <img src="{{ item.image }}" class="w-full h-full object-cover transition duration-1000 group-hover:scale-110">
+            </div>
+            <div class="p-8">
+                <h3 class="text-xl font-bold italic uppercase font-sync truncate tracking-tighter">{{ item.name }}</h3>
+                <p class="text-zinc-500 text-[10px] font-medium uppercase mt-2 mb-8 tracking-widest">{{ item.specs }}</p>
+                <div class="flex justify-between items-center">
+                    <div class="flex flex-col">
+                        <span class="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">Price</span>
+                        <span class="text-2xl font-black text-white italic">Rs. {{ "{:,}".format(item.price) }}</span>
+                    </div>
+                    <button onclick="openCheckout('{{ item.name }}', '{{ item.price }}', '{{ item.image }}')" 
+                            class="bg-orange-600 hover:bg-white hover:text-black text-white px-8 py-4 rounded-2xl font-black text-[10px] uppercase transition-all shadow-lg shadow-orange-600/20">
+                        Buy Now
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </main>
+
+    <div id="overlay" onclick="closeCheckout()" class="fixed inset-0 bg-black/90 hidden z-[60] backdrop-blur-sm"></div>
+    <div id="checkout" class="fixed right-0 top-0 h-full w-full max-w-md bg-[#050505] z-[70] checkout-panel p-12 border-l border-white/10 flex flex-col">
+        <div class="flex justify-between items-center mb-12">
+            <h2 class="text-xs font-black uppercase text-orange-600 tracking-[0.3em]">Confirm Order</h2>
+            <button onclick="closeCheckout()" class="text-zinc-500 hover:text-white uppercase text-[10px] font-bold">Close ×</button>
+        </div>
+        
+        <div class="bg-zinc-900/50 border border-white/10 rounded-[2.5rem] overflow-hidden mb-10 shadow-2xl">
+            <img id="cImg" src="" class="w-full h-56 object-cover">
+            <div class="p-8">
+                <p id="cName" class="text-2xl font-bold italic uppercase font-sync"></p>
+                <div class="flex items-center gap-3 mt-4">
+                    <span class="text-zinc-500 text-[10px] uppercase font-bold">Total:</span>
+                    <p id="cPrice" class="text-3xl font-black text-orange-600"></p>
+                </div>
+            </div>
+        </div>
+
+        <form action="/order_confirm" method="post" class="mt-auto">
+            <input type="hidden" name="p_name" id="fName">
+            <input type="hidden" name="p_price" id="fPrice">
+            <button class="group w-full bg-white text-black py-6 rounded-[2rem] font-black uppercase text-[12px] hover:bg-orange-600 hover:text-white transition-all flex items-center justify-center gap-3">
+                <span>Confirm via WhatsApp</span>
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884 0 2.225.586 4.391 1.698 6.204l-1.046 3.824 3.937-1.027zm10.367-7.39c-.316-.157-1.87-.923-2.16-.1.03-.291-.126-.431-.226-.58-.1-.149-.406-.596-.58-.79-.174-.195-.349-.232-.664-.075-.315.158-1.344.557-1.643.89-.3.334-.5.725-.815.882-.315.158-1.25-.461-2.311-1.408-1.061-.947-1.777-2.116-1.987-2.47-.21-.353-.022-.544.154-.718.158-.156.315-.367.472-.55.157-.183.21-.313.315-.522.105-.21.052-.392-.026-.55-.079-.158-.664-1.603-.91-2.195-.24-.578-.48-.499-.664-.508-.174-.01-.374-.011-.574-.011-.2 0-.525.075-.8.374-.275.3-.105.772.315 1.35.42.578 1.627 2.483 3.42 3.84 1.791 1.357 3.42 1.88 4.604 2.052 1.183.172 2.26.098 3.109-.028.948-.14 1.87-.765 2.135-1.468.263-.702.263-1.303.183-1.426-.08-.123-.296-.196-.612-.353z"/></svg>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        // --- 3D Background Logic ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const starGeometry = new THREE.BufferGeometry();
+        const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 });
+
+        const starVertices = [];
+        for (let i = 0; i < 5000; i++) {
+            const x = (Math.random() - 0.5) * 2000;
+            const y = (Math.random() - 0.5) * 2000;
+            const z = -Math.random() * 2000;
+            starVertices.push(x, y, z);
+        }
+
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+
+        camera.position.z = 1;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            stars.rotation.y += 0.0005;
+            stars.rotation.x += 0.0002;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- Store Logic ---
+        function openCheckout(n, p, i) {
+            document.getElementById('cName').innerText = n; 
+            document.getElementById('fName').value = n;
+            document.getElementById('cPrice').innerText = "Rs. " + parseInt(p).toLocaleString(); 
+            document.getElementById('fPrice').value = p;
+            document.getElementById('cImg').src = i;
+            document.getElementById('checkout').classList.add('checkout-active');
+            document.getElementById('overlay').classList.remove('hidden');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout').classList.remove('checkout-active');
+            document.getElementById('overlay').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

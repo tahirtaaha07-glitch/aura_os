@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 | LOST IN SPACE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background-color: #000; overflow: hidden; margin: 0; }
+        .font-sync { font-family: 'Syncopate', sans-serif; }
+        
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        
+        .glitch {
+            position: relative;
+            color: white;
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+        .glitch::before {
+            content: attr(data-text);
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            left: 2px; text-shadow: -2px 0 #ea580c;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(62px, 9999px, 42px, 0); }
+            100% { clip: rect(10px, 9999px, 86px, 0); }
+        }
+    </style>
+</head>
+<body class="text-white flex flex-col items-center justify-center min-h-screen">
+
+    <div id="canvas-container"></div>
+
+    <div class="text-center space-y-6">
+        <h1 class="glitch text-[120px] font-black italic font-sync leading-none tracking-tighter" data-text="404">
+            404
+        </h1>
+        <div class="space-y-2">
+            <p class="text-orange-600 font-black uppercase tracking-[0.4em] text-[10px]">Signal Lost in Sector 7</p>
+            <p class="text-zinc-500 text-xs font-light max-w-xs mx-auto uppercase">The page you are looking for has been decommissioned or moved to another dimension.</p>
+        </div>
+        
+        <div class="pt-10">
+            <a href="/" class="px-10 py-4 bg-white text-black font-black uppercase text-[10px] rounded-2xl hover:bg-orange-600 hover:text-white transition-all transform hover:scale-110 inline-block shadow-2xl shadow-white/10">
+                Return to Base
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const starGeometry = new THREE.BufferGeometry();
+        const starVertices = [];
+        // More stars for the 404 "Lost" effect
+        for (let i = 0; i < 8000; i++) {
+            starVertices.push((Math.random() - 0.5) * 2000, (Math.random() - 0.5) * 2000, -Math.random() * 3000);
+        }
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+        const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.4 }));
+        scene.add(stars);
+
+        camera.position.z = 1;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // Faster rotation for the 404 page
+            stars.rotation.z += 0.001;
+            stars.rotation.y += 0.002;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

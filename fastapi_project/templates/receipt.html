@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Confirmed | ProStore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 flex items-center justify-center min-h-screen p-6 font-sans">
+    <div class="max-w-md w-full bg-white rounded-[3.5rem] overflow-hidden shadow-2xl transform animate-in fade-in zoom-in duration-500">
+        <div class="bg-orange-600 p-10 text-center text-white">
+            <div class="bg-white/20 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl shadow-inner">✓</div>
+            <h1 class="text-3xl font-black tracking-tighter">ORDER PLACED!</h1>
+            <p class="text-sm opacity-80 mt-1">Simulated confirmation sent to <b>{{ order.email }}</b></p>
+        </div>
+        
+        <div class="p-10">
+            <div class="space-y-6 mb-10">
+                <div class="flex justify-between items-center border-b border-gray-100 pb-4">
+                    <span class="text-gray-400 font-black uppercase text-[10px] tracking-widest">Product</span>
+                    <span class="font-bold text-slate-800">{{ order.item }}</span>
+                </div>
+                <div class="flex justify-between items-center border-b border-gray-100 pb-4">
+                    <span class="text-gray-400 font-black uppercase text-[10px] tracking-widest">Customer</span>
+                    <span class="font-bold text-slate-800">{{ order.name }}</span>
+                </div>
+                <div class="flex justify-between items-center bg-orange-50 p-4 rounded-2xl">
+                    <span class="text-orange-600 font-black uppercase text-[10px] tracking-widest">Total Paid</span>
+                    <span class="text-3xl font-black text-orange-600 leading-none">${{ order.price }}</span>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-3xl mb-10 border border-gray-100">
+                <p class="text-[10px] font-black text-gray-400 uppercase mb-2 tracking-widest">Delivery Address:</p>
+                <p class="text-sm text-slate-600 font-medium leading-relaxed italic">"{{ order.address }}"</p>
+            </div>
+
+            <a href="/" class="block text-center w-full bg-slate-900 text-white font-black py-5 rounded-2xl hover:bg-slate-800 transition shadow-xl">
+                Return to Storefront
+            </a>
+            <button onclick="window.print()" class="block w-full text-center mt-6 text-xs text-gray-400 font-black uppercase tracking-widest hover:text-orange-600 transition">
+                Print Official Invoice
+            </button>
+        </div>
+    </div>
+</body>
+</html>

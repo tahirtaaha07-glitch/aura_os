@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>GULLY | COMMAND CENTER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@400;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #050505; margin: 0; overflow-x: hidden; }
+        .font-sync { font-family: 'Syncopate', sans-serif; }
+        #canvas-container { position: fixed; top: 0; left: 0; z-index: -1; filter: brightness(0.5); }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); transition: 0.3s; }
+        .glass:hover { border-color: #ea580c; background: rgba(255, 255, 255, 0.05); }
+        input, select { background: rgba(0,0,0,0.5) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: white !important; outline: none; padding: 1.25rem; border-radius: 1rem; font-weight: bold; font-size: 0.75rem; text-transform: uppercase; }
+        input:focus, select:focus { border-color: #ea580c !important; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-white">
+
+    <div id="canvas-container"></div>
+
+    <nav class="flex justify-between items-center px-10 py-8 sticky top-0 z-50 glass border-b border-white/5">
+        <div>
+            <h1 class="font-sync text-2xl italic uppercase tracking-tighter">ADMIN<span class="text-orange-600">PANEL</span></h1>
+            <div class="flex gap-4 mt-2">
+                <a href="/logout" class="text-[10px] font-black uppercase text-red-500 hover:text-white transition">Logout</a>
+                <span class="text-zinc-700">|</span>
+                <button onclick="toggleCategories()" class="text-[10px] font-black uppercase text-orange-600 hover:text-white transition">Edit Categories</button>
+            </div>
+        </div>
+        <div class="glass px-8 py-4 rounded-3xl border-orange-600/30">
+            <p class="text-[8px] font-black text-zinc-500 uppercase tracking-widest">Total Revenue</p>
+            <h2 class="text-xl font-black text-orange-600 font-sync">Rs. {{ "{:,}".format(revenue) }}</h2>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-10 space-y-12 pb-32">
+        
+        <section class="glass p-10 rounded-[3.5rem]">
+            <h2 class="text-[10px] font-black uppercase text-orange-600 mb-8 tracking-[0.3em]">Manage Inventory</h2>
+            <form action="/add_product" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <input type="text" name="name" placeholder="PRODUCT NAME" required>
+                <input type="text" name="specs" placeholder="SPECIFICATIONS" required>
+                <input type="number" name="price" placeholder="PRICE (RS)" required>
+                <input type="text" name="image" placeholder="IMAGE URL" required>
+                
+                <select name="category" class="md:col-span-2" required>
+                    <option value="" disabled selected>SELECT CATEGORY</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="md:col-span-2 bg-white text-black py-5 rounded-2xl font-black uppercase text-xs hover:bg-orange-600 hover:text-white transition-all shadow-xl shadow-white/5">
+                    Deploy to Store
+                </button>
+            </form>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div class="glass p-8 rounded-[3rem]">
+                <h2 class="text-[10px] font-black uppercase text-zinc-500 mb-6">Current Stock</h2>
+                <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    {% for item in items %}
+                    {% if item.name != "CAT_HOLDER" %}
+                    <div class="flex justify-between items-center p-4 bg-black/40 rounded-2xl border border-white/5">
+                        <div class="flex items-center gap-4">
+                            <img src="{{ item.image }}" class="w-12 h-12 rounded-lg object-cover border border-white/10">
+                            <div>
+                                <p class="text-[10px] font-black uppercase">{{ item.name }}</p>
+                                <p class="text-[8px] text-zinc-600 uppercase">{{ item.category }}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="px-4 py-2 bg-white/5 rounded-lg text-[8px] font-black uppercase hover:bg-white hover:text-black transition">Edit</button>
+                            <button class="px-4 py-2 bg-red-900/20 text-red-500 rounded-lg text-[8px] font-black uppercase hover:bg-red-600 hover:text-white transition">Delete</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="glass p-8 rounded-[3rem]">
+                <h2 class="text-[10px] font-black uppercase text-zinc-500 mb-6">Recent Sales Log</h2>
+                <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                    {% for order in orders[::-1] %}
+                    <div class="p-5 bg-black/40 rounded-2xl border-l-2 border-orange-600">
+                        <p class="text-[9px] font-black text-orange-600 uppercase">Order-{{ order.id }}</p>
+                        <p class="text-[11px] font-black uppercase mt-1">{{ order.item }}</p>
+                        <p class="text-[8px] text-zinc-500 uppercase mt-1">Customer: {{ order.user }} | {{ order.time }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <section class="glass p-10 rounded-[3.5rem] border-t-4 border-orange-600">
+            <h2 class="text-[10px] font-black uppercase text-orange-600 mb-8 tracking-[0.3em]">Storefront Banner Settings</h2>
+            <form action="/update_ad" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="text-[8px] font-black text-zinc-500 uppercase ml-2">Main Title</label>
+                    <input type="text" name="title" value="{{ ad.title }}" class="w-full">
+                </div>
+                <div class="space-y-2">
+                    <label class="text-[8px] font-black text-zinc-500 uppercase ml-2">Display Price</label>
+                    <input type="text" name="price" value="{{ ad.price }}" class="w-full">
+                </div>
+                <div class="md:col-span-2 space-y-2">
+                    <label class="text-[8px] font-black text-zinc-500 uppercase ml-2">Banner Subtitle</label>
+                    <input type="text" name="subtitle" value="{{ ad.subtitle }}" class="w-full">
+                </div>
+                <div class="md:col-span-2 space-y-2">
+                    <label class="text-[8px] font-black text-zinc-500 uppercase ml-2">Background Image URL</label>
+                    <input type="text" name="image" value="{{ ad.image }}" class="w-full">
+                </div>
+                <button type="submit" class="md:col-span-2 bg-orange-600 text-white py-5 rounded-2xl font-black uppercase text-xs hover:bg-white hover:text-black transition-all transform active:scale-95">
+                    Sync Banner with Storefront
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <div id="cat-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
+        <div class="glass p-10 rounded-[2.5rem] w-full max-w-md border-orange-600/50 shadow-2xl shadow-orange-600/20">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-[10px] font-black uppercase text-orange-600 tracking-widest">Category Manager</h2>
+                <button onclick="toggleCategories()" class="text-zinc-500 hover:text-white transition">✕</button>
+            </div>
+            
+            <div class="space-y-2 mb-8 max-h-48 overflow-y-auto pr-2">
+                {% for cat in categories %}
+                <div class="flex justify-between items-center p-4 bg-white/5 rounded-xl border border-white/5">
+                    <span class="text-[10px] font-bold uppercase">{{ cat }}</span>
+                    <form action="/delete_category" method="post">
+                        <input type="hidden" name="cat_name" value="{{ cat }}">
+                        <button class="text-[8px] font-black text-red-500 uppercase hover:underline">Delete</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <form action="/add_category" method="post" class="space-y-4">
+                <input type="text" name="new_cat" placeholder="NEW CATEGORY NAME" class="w-full" required>
+                <button class="w-full bg-orange-600 py-4 rounded-xl font-black uppercase text-[10px] shadow-lg shadow-orange-600/20">Add Category</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // FIX: Toggle Modal Script
+        function toggleCategories() {
+            const modal = document.getElementById('cat-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const size = 1000;
+        const divisions = 40;
+        const gridHelper = new THREE.GridHelper(size, divisions, 0xea580c, 0x111111);
+        gridHelper.position.y = -15;
+        scene.add(gridHelper);
+
+        camera.position.z = 40;
+        camera.position.y = 10;
+        camera.lookAt(0, 0, 0);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            gridHelper.position.z += 0.4; 
+            if(gridHelper.position.z > (size/divisions)) gridHelper.position.z = 0;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
